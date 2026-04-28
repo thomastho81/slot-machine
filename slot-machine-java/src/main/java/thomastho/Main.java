@@ -1,4 +1,4 @@
-package org.example;
+package main.java.thomastho;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -8,11 +8,10 @@ import java.util.Scanner;
 
 public class Main {
 
-
     public static void main(String[] args) {
         int carteira;
         carteira = deposito();
-        while(carteira > 0) {
+        while (carteira > 0) {
             var qtdLinha = apostaEmLinha();
             int valorDaAposta = aposta(carteira, qtdLinha);
             carteira -= qtdLinha * valorDaAposta;
@@ -23,23 +22,13 @@ public class Main {
             carteira += ganhos;
             System.out.println("Total da carteira: " + carteira);
 
-            System.out.println("S quiser parar digite 'parar', se não digite qualquer coisa: ");
+            System.out.println("Se quiser parar digite 'parar', se não pressione 'enter'");
             if (parar()) {
                 System.out.println("Jogo finalizado com " + carteira + " na carteira");
                 break;
             }
         }
 
-    }
-
-    public static boolean parar() {
-        try {
-            Scanner scanner = new Scanner(System.in);
-            if (scanner.nextLine().trim().equalsIgnoreCase("parar")) return true;
-        } catch (Exception e) {
-            System.out.println("Deu ruim para tentar parar");
-        }
-        return false;
     }
 
     static Map<String, Integer> valorPorSimbolo = Map.of(
@@ -55,8 +44,15 @@ public class Main {
             "C", 4,
             "D", 6
     );
+
     static int nrColunas = 3;
     static int nrLinhas = 3;
+
+    static final Scanner scanner = new Scanner(System.in);
+
+    public static boolean parar() {
+        return scanner.nextLine().trim().equalsIgnoreCase("parar");
+    }
 
     public static int calculaGanhos(Map<Integer, List<String>> linhaPorLinhas, int qtdLinhasApostadas, int aposta) {
         List<String> ganhos = new ArrayList<>();
@@ -109,15 +105,14 @@ public class Main {
             }
         });
 
+        int max = totalSimbolos.size();
         Map<Integer, List<String>> colunaPorLinhas = new HashMap<>();
         for (int j = 0; j < nrLinhas; j++) {
 
-            int max = totalSimbolos.size() - 1;
-
             List<String> linhas = new ArrayList<>();
             for (int i = 0; i < nrColunas; i++) {
-                var random = (int) ((Math.random() * max) + 0);
-                linhas.add(totalSimbolos.get(random));
+                int indice = (int) (Math.random() * max);
+                linhas.add(totalSimbolos.get(indice));
             }
             colunaPorLinhas.put(j, linhas);
         }
@@ -126,76 +121,70 @@ public class Main {
     }
 
     public static int aposta(int carteira, int qtdLinhas) {
-        int valor;
+        int valor = 0;
         while (true) {
+            System.out.println("Quanto gostaria de apostar em cada linha?");
+            String entrada = scanner.nextLine().trim();
             try {
-                System.out.println("Quanto gostaria de apostar em cada linha?");
-                Scanner scanner = new Scanner(System.in);
-                if (scanner.hasNextInt()) {
-                    valor = scanner.nextInt();
-                    if (valor <= 0) {
-                        System.out.println("Aposta inválida: aposta deve ser maior que 0");
-                        continue;
-                    } else if ((valor * qtdLinhas) > carteira) {
-                        System.out.println("Aposta inválida: valor da aposta maior que valor da carteira");
-                        continue;
-                    }
-                    System.out.println("Aposta realizada no valor de: " + valor + " para " + qtdLinhas + " linha(s)");
-                    System.out.println("Total da aposta: " + (valor * qtdLinhas));
-                    break;
-                }
-            } catch (Exception e) {
-                System.out.println("Erro ao fazer aposta por linha.");
+                valor = Integer.parseInt(entrada);
+            } catch (NumberFormatException e) {
+                System.out.println("Valor inválido, deve ser um numero inteiro");
+                continue;
             }
+            if (valor <= 0) {
+                System.out.println("Aposta inválida: aposta deve ser maior que 0");
+                continue;
+            } else if ((valor * qtdLinhas) > carteira) {
+                System.out.println("Aposta inválida: valor da aposta maior que valor da carteira");
+                continue;
+            }
+            System.out.println("Aposta realizada no valor de: " + valor + " para " + qtdLinhas + " linha(s)");
+            System.out.println("Total da aposta: " + (valor * qtdLinhas));
+            break;
         }
         return valor;
     }
 
     public static int apostaEmLinha() {
-        int apostaLinha;
+        int apostaLinha = 0;
         while (true) {
+            System.out.println("Em quantas linhas deseja apostar? Maximo de 3, minimo de 1");
+            String entrada = scanner.nextLine().trim();
             try {
-                System.out.println("Em quantas linhas deseja apostar? Maximo de 3, minimo de 1");
-                Scanner scanner = new Scanner(System.in);
-                if (scanner.hasNextInt()) {
-                    apostaLinha = scanner.nextInt();
-                    if (apostaLinha <= 0 || apostaLinha > 3) {
-                        System.out.println("Valor inválido deve estar entre 1 e 3");
-                        continue;
-                    }
-                    System.out.println("Aposta feita em " + apostaLinha + " linha(s)");
-                    break;
-                }
-
-            } catch (Exception e) {
-                System.out.println("Erro ao apostar: " + e.getMessage());
+                apostaLinha = Integer.parseInt(entrada);
+            } catch (NumberFormatException e) {
+                System.out.println("Valor inválido, deve ser um numero inteiro");
+                continue;
             }
+            if (apostaLinha <= 0 || apostaLinha > 3) {
+                System.out.println("Valor inválido deve estar entre 1 e 3");
+                continue;
+            }
+            System.out.println("Aposta feita em " + apostaLinha + " linha(s)");
+            break;
         }
         return apostaLinha;
     }
 
     public static int deposito() {
-        int valor;
+        int valor = 0;
         while (true) {
+            System.out.println("Digite o valor do depósito:");
+            String entrada = scanner.nextLine().trim();
             try {
-                System.out.println("Digite o valor do depósito:");
-                Scanner scanner = new Scanner(System.in);
-                if (scanner.hasNextInt()) {
-                    valor = scanner.nextInt();
-                    if (valor < 0) {
-                        System.out.println("Valor inválido, deve ser um numero positivo");
-                        continue;
-                    }
-                    System.out.println("Depósito de R$" + valor + " realizado com sucesso.");
-                    break;
-                }
+                valor = Integer.parseInt(entrada);
+            } catch (NumberFormatException e) {
                 System.out.println("Valor inválido, deve ser um numero inteiro");
-            } catch (Exception e) {
-                System.out.println("Erro ao realizar o depósito: " + e.getMessage());
+                continue;
             }
+            if (valor <= 0) {
+                System.out.println("Valor inválido, deve ser um numero maior que 0");
+                continue;
+            }
+            System.out.println("Depósito de R$" + valor + " realizado com sucesso.");
+            break;
         }
         return valor;
     }
-
 
 }
